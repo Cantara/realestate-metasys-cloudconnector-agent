@@ -138,6 +138,15 @@ public class MockServerSetup {
     public static void streamMock() {
         new MockServerClient("localhost", 1080)
                 .clear(request().withPath("/api/v4/stream"));
+        String sseBody =
+                "id: mock-stream:1\n" +
+                "event: hello\n" +
+                "data: \"mock-subscription-id\"\n" +
+                "\n" +
+                "id: mock-stream:2\n" +
+                "event: object.values.update\n" +
+                "data: {\"item\":{\"id\":\"7c0b9098-e858-5d1a-abdc-2597583a2934\",\"itemReference\":\"mock:ref\",\"presentValue\":21.5}}\n" +
+                "\n";
         new MockServerClient("localhost", 1080)
                 .when(
                         request()
@@ -148,7 +157,8 @@ public class MockServerSetup {
                 .respond(
                         response()
                                 .withStatusCode(200)
-
+                                .withHeader("Content-Type", "text/event-stream")
+                                .withBody(sseBody)
                 );
     }
 
